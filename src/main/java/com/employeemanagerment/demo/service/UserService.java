@@ -46,6 +46,7 @@ public class UserService implements UserDetailsService {
     public UserDto createEmployee(UserDto userDto) {
         UserEntity employee = new UserEntity();
         employee.setUsername(userDto.getName());
+        employee.setEmail(userDto.getEmail());
         employee.setPassword(passwordEncoder.encode(userDto.getPassword()));
         employee.setRole(userDto.getRole());
 
@@ -58,6 +59,7 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Employee not found with id: " + id));
 
         existingEmployee.setUsername(userDto.getName());
+        existingEmployee.setEmail(userDto.getEmail());
         // Re-encode the password whenever the client sends a new password value.
         existingEmployee.setPassword(passwordEncoder.encode(userDto.getPassword()));
         existingEmployee.setRole(userDto.getRole());
