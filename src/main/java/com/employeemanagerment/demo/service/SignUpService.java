@@ -46,7 +46,6 @@ public class SignUpService {
     }
 
     public String login(LoginDto loginDto) {
-
         // authenticate will go into AuthenticationProvider and load the user by username and check the password and return the authentication object if successful
         Authentication authentication=authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginDto.getUsername(), loginDto.getPassword()));
         UserEntity userEntity = (UserEntity) authentication.getPrincipal();
