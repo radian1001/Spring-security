@@ -24,6 +24,7 @@ public class SignUpService {
     private final JwtService jwtService;
     private final UserService  userService;
     private final ModelMapper modelMapper;
+    private final SessionService sessionService;
 
     public Boolean isUserNameExist(String username){
         return userRepo.existsByUsername(username);
@@ -57,14 +58,24 @@ public class SignUpService {
 
         String accessToken = jwtService.generateAccessToken(userEntity);
         String refreshToken = jwtService.generateRefreshToken(userEntity);
+        // Persist this refresh token as a session row so it can later be looked
+        // up/revoked/evicted - the JWT by itself carries no server-side record.
+        sessionService.generateNewSession(userEntity,refreshToken);
+
         return new LoginResponseDto(userEntity.getId(),accessToken, refreshToken);
 
     }
 
     public LoginResponseDto refreshToken(String refreshToken) {
         Long userId=jwtService.getUserIdFromToken(refreshToken);
+        // Confirms this refresh token still has a live session row (not logged
+        // out / not evicted for being over SESSION_LIMIT) before minting a new
+        // access token - this is the actual revocation check, JWT verification
+        // above only proves the token wasn't tampered with and hasn't expired.
+        sessionService.validateSession(refreshToken);
         UserEntity user= userService.findById(userId);
         String accessToken= jwtService.generateAccessToken(user);
+
         return new LoginResponseDto(user.getId(), accessToken, refreshToken);
     }
 }
