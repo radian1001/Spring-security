@@ -21,7 +21,12 @@ public class JwtService {
     }
 
     // Generate a JWT token for the given user
-    public String generateToken(UserEntity user) {
+    public String
+
+
+
+
+    generateAccessToken(UserEntity user) {
         // Implement JWT token generation logic here
        return Jwts.builder()
                 .subject(user.getId().toString())
@@ -31,6 +36,18 @@ public class JwtService {
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 10)) // Token valid for 10 minutes
                 .signWith(secretKey())
                 .compact(); // Use a secure key in production
+    }
+
+    //generate the refresh token
+    public String generateRefreshToken(UserEntity user){
+        return Jwts.builder()
+                .subject(user.getId().toString())
+                .claim("email", user.getEmail())
+                .claim("roles", Set.of(user.getRole()))
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 10)) // Token valid for 10 minutes
+                .signWith(secretKey())
+                .compact();
     }
 
     //how to get user id from token
