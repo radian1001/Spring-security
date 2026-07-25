@@ -4,9 +4,11 @@ import com.employeemanagerment.demo.data.LoginDto;
 import com.employeemanagerment.demo.data.LoginResponseDto;
 import com.employeemanagerment.demo.data.SignUpDto;
 import com.employeemanagerment.demo.data.UserDto;
+import com.employeemanagerment.demo.entity.Roles;
 import com.employeemanagerment.demo.entity.UserEntity;
 import com.employeemanagerment.demo.repo.UserRepo;
 import lombok.RequiredArgsConstructor;
+import org.apache.catalina.Role;
 import org.apache.catalina.User;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -39,7 +41,7 @@ public class SignUpService {
         user.setUsername(signUpDto.getName());
         user.setEmail(signUpDto.getEmail());
         user.setPassword(passwordEncoder.encode(signUpDto.getPassword()));
-        user.setRole("USER");
+        user.setRole(String.valueOf(Roles.USER));
 
         UserEntity savedUser = userRepo.save(user);
 

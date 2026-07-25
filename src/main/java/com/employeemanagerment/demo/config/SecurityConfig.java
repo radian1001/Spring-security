@@ -24,6 +24,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/post/**","/auth/**").permitAll()
+                        .requestMatchers("/posts/**").hasRole("ADMIN")
                 // Every endpoint currently requires a logged-in user.
                 .anyRequest().authenticated()
         )
